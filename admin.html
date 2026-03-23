@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XSY AIGC - 后台管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ADMIN STYLES */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --black: #0a0a0a; --bg: #111; --bg2: #1a1a1a; --bg3: #222;
+  --gold: #c9a96e; --gold-light: #dfc090; --gold-dim: rgba(201,169,110,0.15);
+  --white: #e8e4dc; --grey: #888; --grey-dark: #555;
+  --red: #e74c3c; --green: #27ae60;
+  --font: 'Syne', 'Noto Sans SC', sans-serif;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-heading: 'Oswald', sans-serif;
+  --radius: 4px;
+}
+html { background: var(--black); color: var(--white); font-family: var(--font); font-size: 14px; }
+body { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 240px; background: var(--bg); border-right: 1px solid rgba(201,169,110,0.1);
+  padding: 32px 0; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0;
+  display: flex; flex-direction: column;
+}
+.sidebar-logo {
+  font-family: var(--font-display); font-size: 28px; letter-spacing: 6px;
+  color: var(--gold); padding: 0 24px; margin-bottom: 8px;
+}
+.sidebar-sub {
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--grey-dark); padding: 0 24px; margin-bottom: 40px;
+}
+.sidebar-nav { flex: 1; }
+.sidebar-nav a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 24px; color: var(--grey); text-decoration: none;
+  font-size: 13px; font-weight: 500; letter-spacing: 1px;
+  transition: all 0.2s; border-left: 2px solid transparent;
+}
+.sidebar-nav a:hover, .sidebar-nav a.active {
+  color: var(--gold); background: var(--gold-dim); border-left-color: var(--gold);
+}
+.sidebar-nav a svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+.sidebar-back {
+  padding: 16px 24px; border-top: 1px solid rgba(201,169,110,0.1);
+  margin-top: auto;
+}
+.sidebar-back a {
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--grey-dark); text-decoration: none; transition: color 0.2s;
+}
+.sidebar-back a:hover { color: var(--gold); }
+
+/* MAIN */
+.main { margin-left: 240px; flex: 1; padding: 40px; }
+.page-title {
+  font-family: var(--font-display); font-size: 40px; letter-spacing: 4px;
+  color: var(--white); margin-bottom: 8px;
+}
+.page-desc { font-size: 13px; color: var(--grey); margin-bottom: 40px; }
+
+/* PANELS */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--bg2); border: 1px solid rgba(201,169,110,0.08);
+  border-radius: var(--radius); padding: 28px; margin-bottom: 24px;
+}
+.card-title {
+  font-family: var(--font-heading); font-size: 14px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 20px;
+}
+
+/* FORM ELEMENTS */
+.form-row { display: flex; gap: 16px; margin-bottom: 16px; }
+.form-group { flex: 1; }
+.form-group label {
+  display: block; font-size: 11px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--grey); margin-bottom: 6px; font-weight: 500;
+}
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%; background: var(--bg3); border: 1px solid rgba(201,169,110,0.12);
+  color: var(--white); padding: 10px 14px; font-family: var(--font);
+  font-size: 13px; border-radius: var(--radius); outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group textarea:focus {
+  border-color: var(--gold);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
+
+/* FILE DROP ZONE */
+.drop-zone {
+  border: 2px dashed rgba(201,169,110,0.2); border-radius: var(--radius);
+  padding: 40px; text-align: center; cursor: pointer;
+  transition: all 0.3s; background: rgba(201,169,110,0.02);
+  margin-bottom: 16px; position: relative;
+}
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--gold); background: rgba(201,169,110,0.06);
+}
+.drop-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop-zone-icon { font-size: 32px; color: var(--gold); margin-bottom: 12px; }
+.drop-zone-text { font-size: 13px; color: var(--grey); }
+.drop-zone-text strong { color: var(--gold); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 24px; font-family: var(--font-heading);
+  font-size: 13px; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; border: none; border-radius: var(--radius);
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-gold { background: var(--gold); color: #000; }
+.btn-gold:hover { background: var(--gold-light); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { opacity: 0.85; }
+.btn-outline {
+  background: transparent; border: 1px solid rgba(201,169,110,0.3);
+  color: var(--gold);
+}
+.btn-outline:hover { background: var(--gold-dim); }
+.btn-sm { padding: 6px 14px; font-size: 11px; }
+
+/* GRID ITEMS */
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 20px; }
+.media-item {
+  background: var(--bg3); border: 1px solid rgba(201,169,110,0.08);
+  border-radius: var(--radius); overflow: hidden; position: relative;
+}
+.media-item-thumb {
+  aspect-ratio: 16/10; background: #0a0a0a center/cover no-repeat;
+  position: relative;
+}
+.media-item-thumb video, .media-item-thumb img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.media-item-info { padding: 12px; }
+.media-item-info h4 {
+  font-family: var(--font-heading); font-size: 12px; font-weight: 500;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--white);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.media-item-info p { font-size: 11px; color: var(--grey-dark); margin-top: 4px; }
+.media-item-actions {
+  position: absolute; top: 8px; right: 8px; display: flex; gap: 4px;
+}
+.media-item-actions button {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+  border: 1px solid rgba(255,255,255,0.1); color: #fff;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all 0.2s;
+}
+.media-item-actions button:hover { background: var(--red); border-color: var(--red); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 32px; right: 32px; z-index: 9999;
+  background: var(--bg2); border: 1px solid var(--gold);
+  color: var(--white); padding: 14px 24px; border-radius: var(--radius);
+  font-size: 13px; transform: translateY(100px); opacity: 0;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* STATS BAR */
+.stats-bar { display: flex; gap: 24px; margin-bottom: 32px; }
+.stat-card {
+  flex: 1; background: var(--bg2); border: 1px solid rgba(201,169,110,0.08);
+  border-radius: var(--radius); padding: 20px 24px;
+}
+.stat-card-num {
+  font-family: var(--font-display); font-size: 36px; color: var(--gold); letter-spacing: 2px;
+}
+.stat-card-label {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--grey-dark); margin-top: 4px;
+}
+
+/* LOADING */
+.loading { text-align: center; padding: 40px; color: var(--grey); }
+.spinner {
+  width: 24px; height: 24px; border: 2px solid var(--bg3);
+  border-top-color: var(--gold); border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* EDIT MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 10000;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid rgba(201,169,110,0.15);
+  border-radius: 6px; padding: 32px; width: 90%; max-width: 640px;
+  max-height: 85vh; overflow-y: auto; position: relative;
+}
+.modal-close {
+  position: absolute; top: 12px; right: 16px; background: none; border: none;
+  color: var(--grey); font-size: 22px; cursor: pointer; transition: color 0.2s;
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { color: var(--red); }
+.modal h2 {
+  font-family: var(--font-heading); font-size: 16px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 24px;
+}
+.modal .form-row { display: flex; gap: 16px; margin-bottom: 16px; }
+.modal .form-group { flex: 1; }
+.modal .btn-bar { display: flex; gap: 12px; margin-top: 24px; }
+
+/* EDIT BUTTON STYLE */
+.media-item-actions button.edit-btn:hover { background: var(--gold); border-color: var(--gold); }
+
+/* FEATURED TOGGLE */
+.featured-toggle {
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+  font-size: 10px; letter-spacing: 1px; color: var(--grey);
+  cursor: pointer; transition: all 0.2s; user-select: none;
+  background: rgba(0,0,0,0.5); border-radius: 3px; margin-top: 6px;
+}
+.featured-toggle input { display: none; }
+.featured-toggle .toggle-dot {
+  width: 28px; height: 14px; border-radius: 7px; position: relative;
+  background: var(--bg3); border: 1px solid var(--grey-dark); transition: all 0.2s;
+}
+.featured-toggle .toggle-dot::after {
+  content: ''; position: absolute; top: 1px; left: 1px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--grey); transition: all 0.2s;
+}
+.featured-toggle.on { color: var(--gold); }
+.featured-toggle.on .toggle-dot { background: var(--gold-dim); border-color: var(--gold); }
+.featured-toggle.on .toggle-dot::after { left: 15px; background: var(--gold); }
+
+/* DRAG AND DROP GALLERY */
+.media-grid.sortable .media-item { cursor: grab; transition: transform 0.15s, opacity 0.15s; }
+.media-grid.sortable .media-item:active { cursor: grabbing; }
+.media-grid.sortable .media-item.dragging { opacity: 0.4; transform: scale(0.95); }
+.media-grid.sortable .media-item.drag-over { outline: 2px solid var(--gold); outline-offset: 2px; }
+.reorder-bar {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  padding: 12px 16px; background: rgba(201,169,110,0.06);
+  border: 1px solid rgba(201,169,110,0.15); border-radius: var(--radius);
+}
+.reorder-bar .drag-hint {
+  font-size: 12px; color: var(--grey); flex: 1;
+}
+.reorder-bar .drag-hint strong { color: var(--gold); }
+
+@media (max-width: 768px) {
+  .sidebar { width: 60px; padding: 16px 0; }
+  .sidebar-logo, .sidebar-sub { display: none; }
+  .sidebar-nav a span { display: none; }
+  .sidebar-nav a { justify-content: center; padding: 14px; }
+  .main { margin-left: 60px; padding: 24px; }
+  .form-row { flex-direction: column; }
+  .stats-bar { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">XSY</div>
+  <div class="sidebar-sub">后台管理</div>
+  <nav class="sidebar-nav">
+    <a href="#" class="active" data-panel="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>仪表盘</span>
+    </a>
+    <a href="#" data-panel="gallery">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+      <span>图片库</span>
+    </a>
+    <a href="#" data-panel="videos">
+      <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      <span>视频</span>
+    </a>
+    <a href="#" data-panel="cases">
+      <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>案例</span>
+    </a>
+  </nav>
+  <div class="sidebar-back">
+    <a href="/">&#8592; 返回网站</a>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dashboard">
+    <h1 class="page-title">仪表盘</h1>
+    <p class="page-desc">管理 XSY AIGC 艺人网站的内容。</p>
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-images">0</div>
+        <div class="stat-card-label">图片数量</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-videos">0</div>
+        <div class="stat-card-label">视频数量</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-cases">0</div>
+        <div class="stat-card-label">案例数量</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-total">0</div>
+        <div class="stat-card-label">媒体总数</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">快捷操作</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="switchPanel('gallery')">+ 添加图片</button>
+        <button class="btn btn-gold" onclick="switchPanel('videos')">+ 添加视频</button>
+        <button class="btn btn-gold" onclick="switchPanel('cases')">+ 添加案例</button>
+        <a href="/" target="_blank" class="btn btn-outline">查看网站</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALLERY PANEL -->
+  <div class="panel" id="panel-gallery">
+    <h1 class="page-title">图片库</h1>
+    <p class="page-desc">上传和管理图片库中的图片。</p>
+
+    <div class="card">
+      <div class="card-title">上传图片</div>
+      <form id="galleryForm">
+        <div class="drop-zone" id="galleryDropZone">
+          <input type="file" accept="image/*" id="galleryFile" multiple />
+          <div class="drop-zone-icon">&#9650;</div>
+          <div class="drop-zone-text">拖拽图片到此处或 <strong>点击浏览</strong><br><small style="color:var(--grey-dark)">支持批量上传（可选择多个文件）</small></div>
+        </div>
+        <div id="galleryPreview" style="display:none;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px"></div>
+        <div id="galleryFileCount" style="font-size:12px;color:var(--gold);margin-bottom:12px"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>默认标题（英文） <small style="color:var(--grey-dark)">（应用于全部）</small></label>
+            <input type="text" name="title_en" placeholder="例如 Vogue China 2026" />
+          </div>
+          <div class="form-group">
+            <label>默认标题（中文） <small style="color:var(--grey-dark)">（应用于全部）</small></label>
+            <input type="text" name="title_cn" placeholder="例如 Vogue中国 2026" />
+          </div>
+        </div>
+        <div id="uploadProgress" style="display:none;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span id="progressText" style="font-size:12px;color:var(--grey)">上传中...</span>
+            <span id="progressCount" style="font-size:12px;color:var(--gold)">0/0</span>
+          </div>
+          <div style="height:4px;background:var(--bg3);border-radius:2px;overflow:hidden">
+            <div id="progressBar" style="height:100%;background:var(--gold);width:0%;transition:width 0.3s"></div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gold" id="gallerySubmitBtn">上传图片</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">当前图片</div>
+      <div class="reorder-bar" id="galleryReorderBar">
+        <div class="drag-hint">拖拽图片可<strong>调整排序</strong>，首页将按此顺序展示</div>
+        <button class="btn btn-gold btn-sm" id="saveGalleryOrder" style="display:none">保存排序</button>
+      </div>
+      <div class="loading" id="galleryLoading"><div class="spinner"></div>加载中...</div>
+      <div class="media-grid sortable" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <!-- VIDEOS PANEL -->
+  <div class="panel" id="panel-videos">
+    <h1 class="page-title">视频</h1>
+    <p class="page-desc">上传视频文件或添加外部视频链接。</p>
+
+    <div class="card">
+      <div class="card-title">添加新视频</div>
+      <form id="videoForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>标题（英文）</label>
+            <input type="text" name="title_en" placeholder="例如 Echoes of Tomorrow" />
+          </div>
+          <div class="form-group">
+            <label>标题（中文）</label>
+            <input type="text" name="title_cn" placeholder="例如 明日之声" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>描述（英文）</label>
+            <input type="text" name="desc_en" placeholder="例如 Official Music Video" />
+          </div>
+          <div class="form-group">
+            <label>描述（中文）</label>
+            <input type="text" name="desc_cn" placeholder="例如 官方音乐录影带" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>外部链接（可选）</label>
+            <input type="url" name="url" placeholder="https://youtube.com/watch?v=..." />
+          </div>
+        </div>
+        <div class="form-row" style="gap:24px">
+          <div class="form-group">
+            <label>视频文件（可选）</label>
+            <div class="drop-zone" id="videoDropZone" style="padding:24px">
+              <input type="file" accept="video/*" id="videoFile" />
+              <div class="drop-zone-text"><strong>上传视频</strong> (.mp4, .webm, .mov)</div>
+            </div>
+            <div id="videoFileName" style="font-size:12px;color:var(--gold);margin-top:4px"></div>
+          </div>
+          <div class="form-group">
+            <label>封面图（可选）</label>
+            <div class="drop-zone" id="posterDropZone" style="padding:24px">
+              <input type="file" accept="image/*" id="posterFile" />
+              <div class="drop-zone-text"><strong>上传封面</strong></div>
+            </div>
+            <div id="posterPreview" style="display:none;margin-top:8px">
+              <img style="max-height:100px;border-radius:4px;border:1px solid rgba(201,169,110,0.15)" />
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gold" id="videoSubmitBtn">添加视频</button>
+        <div id="videoUploadStatus" style="display:none;margin-top:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span id="videoProgressText" style="font-size:12px;color:var(--grey)">准备上传...</span>
+            <span id="videoProgressPct" style="font-size:12px;color:var(--gold);font-family:var(--font-display);letter-spacing:1px">0%</span>
+          </div>
+          <div style="height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
+            <div id="videoProgressBar" style="height:100%;background:var(--gold);width:0%;transition:width 0.3s"></div>
+          </div>
+          <div id="videoUploadDone" style="display:none;margin-top:12px;padding:14px 20px;background:rgba(39,174,96,0.1);border:1px solid rgba(39,174,96,0.3);border-radius:var(--radius);color:var(--green);font-size:13px;font-weight:500">
+            &#10003; 视频上传完成！
+          </div>
+          <div id="videoUploadFail" style="display:none;margin-top:12px;padding:14px 20px;background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.3);border-radius:var(--radius);color:var(--red);font-size:13px;font-weight:500">
+            &#10007; 上传失败，请重试
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">当前视频</div>
+      <div class="loading" id="videosLoading"><div class="spinner"></div>加载中...</div>
+      <div class="media-grid" id="videosGrid"></div>
+    </div>
+  </div>
+
+  <!-- CASES PANEL -->
+  <div class="panel" id="panel-cases">
+    <h1 class="page-title">案例展示</h1>
+    <p class="page-desc">管理创作案例，参考 GMUNK 风格的项目展示。</p>
+
+    <div class="card">
+      <div class="card-title">添加新案例</div>
+      <form id="caseForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>案例标题（英文）</label>
+            <input type="text" name="title_en" placeholder="例如 Xiao Shunyao AIGC — Vogue Series" />
+          </div>
+          <div class="form-group">
+            <label>案例标题（中文）</label>
+            <input type="text" name="title_cn" placeholder="例如 肖顺尧AIGC — Vogue系列" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>案例描述（英文）</label>
+            <textarea name="desc_en" placeholder="Describe the project, creative process, AI tools used..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>案例描述（中文）</label>
+            <textarea name="desc_cn" placeholder="描述项目内容、创作过程、使用的AI工具..."></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>类别</label>
+            <select name="category">
+              <option value="artist-aigc">艺人AIGC项目</option>
+              <option value="brand">品牌/商业案例</option>
+              <option value="digital-art">数字艺术作品</option>
+              <option value="video-motion">视频/动态内容</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>标签 <small style="color:var(--grey-dark)">（用逗号分隔）</small></label>
+            <input type="text" name="tags" placeholder="例如 Midjourney, Fashion, Editorial" />
+          </div>
+          <div class="form-group">
+            <label>日期</label>
+            <input type="text" name="date" placeholder="例如 2026.03" />
+          </div>
+        </div>
+        <div class="form-row" style="gap:24px">
+          <div class="form-group">
+            <label>封面图 <small style="color:var(--grey-dark)">（必需）</small></label>
+            <div class="drop-zone" id="caseCoverDropZone" style="padding:24px">
+              <input type="file" accept="image/*" id="caseCoverFile" />
+              <div class="drop-zone-text"><strong>上传封面图</strong></div>
+            </div>
+            <div id="caseCoverPreview" style="display:none;margin-top:8px">
+              <img style="max-height:100px;border-radius:4px;border:1px solid rgba(201,169,110,0.15)" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>详情图片 <small style="color:var(--grey-dark)">（可选，多张）</small></label>
+            <div class="drop-zone" id="caseImagesDropZone" style="padding:24px">
+              <input type="file" accept="image/*" id="caseImagesFile" multiple />
+              <div class="drop-zone-text"><strong>上传详情图</strong>（可多选）</div>
+            </div>
+            <div id="caseImagesPreview" style="display:none;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"></div>
+            <div id="caseImagesCount" style="font-size:12px;color:var(--gold);margin-top:4px"></div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gold" id="caseSubmitBtn">发布案例</button>
+        <div id="caseUploadStatus" style="display:none;margin-top:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span id="caseProgressText" style="font-size:12px;color:var(--grey)">上传中...</span>
+            <span id="caseProgressPct" style="font-size:12px;color:var(--gold);font-family:var(--font-display);letter-spacing:1px">0%</span>
+          </div>
+          <div style="height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
+            <div id="caseProgressBar" style="height:100%;background:var(--gold);width:0%;transition:width 0.3s"></div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">当前案例</div>
+      <div class="loading" id="casesLoading"><div class="spinner"></div>加载中...</div>
+      <div class="media-grid" id="casesGrid" style="grid-template-columns:repeat(auto-fill, minmax(280px, 1fr))"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeEditModal()">&times;</button>
+    <h2 id="editModalTitle">编辑</h2>
+    <form id="editForm">
+      <input type="hidden" id="edit-id" />
+      <input type="hidden" id="edit-type" />
+      <div id="editFieldsContainer"></div>
+      <div class="btn-bar">
+        <button type="submit" class="btn btn-gold">保存修改</button>
+        <button type="button" class="btn btn-outline" onclick="closeEditModal()">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+<script>
+// ====== ADMIN PANEL JS ======
+
+// --- Toast ---
+function toast(msg, duration = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// --- Panel Switching ---
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  const panel = document.getElementById('panel-' + name);
+  const link = document.querySelector(`[data-panel="${name}"]`);
+  if (panel) panel.classList.add('active');
+  if (link) link.classList.add('active');
+}
+document.querySelectorAll('.sidebar-nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    switchPanel(a.dataset.panel);
+  });
+});
+
+// --- Drop Zone Enhancements ---
+document.querySelectorAll('.drop-zone').forEach(zone => {
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); });
+});
+
+// --- File Preview ---
+document.getElementById('galleryFile').addEventListener('change', function() {
+  const prev = document.getElementById('galleryPreview');
+  const countEl = document.getElementById('galleryFileCount');
+  prev.innerHTML = '';
+  if (this.files.length > 0) {
+    prev.style.display = 'flex';
+    countEl.textContent = `已选择 ${this.files.length} 个文件`;
+    Array.from(this.files).forEach(file => {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.style.cssText = 'max-height:120px;border-radius:4px;border:1px solid rgba(201,169,110,0.15)';
+      prev.appendChild(img);
+    });
+  } else {
+    prev.style.display = 'none';
+    countEl.textContent = '';
+  }
+});
+document.getElementById('videoFile').addEventListener('change', function() {
+  document.getElementById('videoFileName').textContent = this.files[0] ? this.files[0].name : '';
+});
+document.getElementById('posterFile').addEventListener('change', function() {
+  const prev = document.getElementById('posterPreview');
+  if (this.files[0]) {
+    prev.style.display = 'block';
+    prev.querySelector('img').src = URL.createObjectURL(this.files[0]);
+  } else { prev.style.display = 'none'; }
+});
+
+// --- API Helpers ---
+async function apiGet(url) {
+  const res = await fetch(url);
+  return res.json();
+}
+async function apiDelete(url) {
+  const res = await fetch(url, { method: 'DELETE' });
+  return res.json();
+}
+
+// --- Load Gallery ---
+async function loadGallery() {
+  const grid = document.getElementById('galleryGrid');
+  const loading = document.getElementById('galleryLoading');
+  loading.style.display = 'block';
+  try {
+    const items = await apiGet('/api/gallery');
+    loading.style.display = 'none';
+    grid.innerHTML = '';
+    if (items.length === 0) {
+      grid.innerHTML = '<p style="color:var(--grey);grid-column:1/-1">暂无图片。上传您的第一张图片。</p>';
+    }
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'media-item';
+      div.draggable = true;
+      div.dataset.galleryId = item.id;
+      div.innerHTML = `
+        <div class="media-item-thumb">
+          <img src="/uploads/${item.file}" alt="${item.title_en || ''}" draggable="false" />
+          <div class="media-item-actions">
+            <button class="edit-btn" title="编辑" data-edit-type="gallery" data-edit-json='${JSON.stringify(item).replace(/'/g,"&#39;")}'>&#9998;</button>
+            <button title="删除" data-id="${item.id}" data-type="gallery">&times;</button>
+          </div>
+        </div>
+        <div class="media-item-info">
+          <h4>${item.title_en || item.title || '未命名'}</h4>
+          <p>${item.title_cn || ''}</p>
+        </div>`;
+      grid.appendChild(div);
+    });
+    document.getElementById('stat-images').textContent = items.length;
+    updateTotal();
+  } catch (e) { loading.innerHTML = '加载失败'; }
+}
+
+// --- Load Videos ---
+async function loadVideos() {
+  const grid = document.getElementById('videosGrid');
+  const loading = document.getElementById('videosLoading');
+  loading.style.display = 'block';
+  try {
+    const items = await apiGet('/api/videos');
+    loading.style.display = 'none';
+    grid.innerHTML = '';
+    if (items.length === 0) {
+      grid.innerHTML = '<p style="color:var(--grey);grid-column:1/-1">暂无视频。添加您的第一个视频。</p>';
+    }
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'media-item';
+      const thumbBg = item.poster ? `background-image:url('/uploads/${item.poster}')` : '';
+      const isFeatured = item.featured ? true : false;
+      div.innerHTML = `
+        <div class="media-item-thumb" style="${thumbBg}">
+          ${!item.poster && item.file ? `<video src="/uploads/${item.file}" muted></video>` : ''}
+          ${!item.poster && !item.file ? '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--grey-dark);font-size:24px">&#9654;</div>' : ''}
+          <div class="media-item-actions">
+            <button class="edit-btn" title="编辑" data-edit-type="video" data-edit-json='${JSON.stringify(item).replace(/'/g,"&#39;")}'>&#9998;</button>
+            <button title="删除" data-id="${item.id}" data-type="video">&times;</button>
+          </div>
+        </div>
+        <div class="media-item-info">
+          <h4>${item.title_en || item.title || '未命名'}</h4>
+          <p>${item.desc_en || item.url || ''}</p>
+          <label class="featured-toggle ${isFeatured ? 'on' : ''}" data-video-id="${item.id}">
+            <span class="toggle-dot"></span>
+            <span>${isFeatured ? '首页展示中' : '显示在首页'}</span>
+          </label>
+        </div>`;
+      grid.appendChild(div);
+    });
+    document.getElementById('stat-videos').textContent = items.length;
+    updateTotal();
+  } catch (e) { loading.innerHTML = '加载失败'; }
+}
+
+function updateTotal() {
+  const g = parseInt(document.getElementById('stat-images').textContent) || 0;
+  const v = parseInt(document.getElementById('stat-videos').textContent) || 0;
+  const c = parseInt(document.getElementById('stat-cases')?.textContent) || 0;
+  document.getElementById('stat-total').textContent = g + v + c;
+}
+
+// --- Delete Handler (Event Delegation) ---
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-id]');
+  if (!btn) return;
+  if (!confirm('确认删除该项？')) return;
+  const id = btn.dataset.id;
+  const type = btn.dataset.type;
+  const url = type === 'gallery' ? `/api/gallery/${id}` : type === 'video' ? `/api/videos/${id}` : `/api/cases/${id}`;
+  try {
+    await apiDelete(url);
+    toast('删除成功');
+    if (type === 'gallery') loadGallery(); else if (type === 'video') loadVideos(); else loadCases();
+  } catch (e) { toast('删除失败'); }
+});
+
+// --- Gallery Batch Upload ---
+document.getElementById('galleryForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const fileInput = document.getElementById('galleryFile');
+  const files = fileInput.files;
+  if (!files.length) { toast('请至少选择一张图片'); return; }
+
+  const titleEn = form.title_en.value;
+  const titleCn = form.title_cn.value;
+  const btn = document.getElementById('gallerySubmitBtn');
+  const progressWrap = document.getElementById('uploadProgress');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  const progressCount = document.getElementById('progressCount');
+
+  btn.textContent = '上传中...'; btn.disabled = true;
+  progressWrap.style.display = 'block';
+  progressBar.style.width = '0%';
+
+  let done = 0, failed = 0;
+  const total = files.length;
+
+  for (let i = 0; i < total; i++) {
+    const fd = new FormData();
+    fd.append('file', files[i]);
+    fd.append('title_en', titleEn || files[i].name.replace(/\.[^.]+$/, ''));
+    fd.append('title_cn', titleCn);
+    fd.append('title', titleEn || titleCn || files[i].name.replace(/\.[^.]+$/, ''));
+
+    try {
+      const res = await fetch('/api/gallery', { method: 'POST', body: fd });
+      if (!res.ok) throw new Error();
+      done++;
+    } catch { failed++; }
+
+    const pct = Math.round(((i + 1) / total) * 100);
+    progressBar.style.width = pct + '%';
+    progressCount.textContent = `${i + 1}/${total}`;
+    progressText.textContent = `正在上传 ${files[i].name}...`;
+  }
+
+  progressText.textContent = failed
+    ? `完成：${done} 张上传成功，${failed} 张失败`
+    : `全部 ${done} 张图片上传成功！`;
+  toast(failed ? `${done} 张上传成功，${failed} 张失败` : `${done} 张图片上传成功！`);
+
+  form.reset();
+  document.getElementById('galleryPreview').innerHTML = '';
+  document.getElementById('galleryPreview').style.display = 'none';
+  document.getElementById('galleryFileCount').textContent = '';
+  btn.textContent = '上传图片'; btn.disabled = false;
+  setTimeout(() => { progressWrap.style.display = 'none'; }, 3000);
+  loadGallery();
+});
+
+// --- Video Upload with Chunked Progress ---
+document.getElementById('videoForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const videoFile = document.getElementById('videoFile');
+  const posterFile = document.getElementById('posterFile');
+
+  if (!form.url.value && !videoFile.files[0]) {
+    toast('请提供视频链接或上传视频文件'); return;
+  }
+
+  const btn = document.getElementById('videoSubmitBtn');
+  const statusWrap = document.getElementById('videoUploadStatus');
+  const progressBar = document.getElementById('videoProgressBar');
+  const progressText = document.getElementById('videoProgressText');
+  const progressPct = document.getElementById('videoProgressPct');
+  const doneEl = document.getElementById('videoUploadDone');
+  const failEl = document.getElementById('videoUploadFail');
+
+  // Reset state
+  btn.textContent = '上传中...'; btn.disabled = true;
+  statusWrap.style.display = 'block';
+  doneEl.style.display = 'none';
+  failEl.style.display = 'none';
+  progressBar.style.width = '0%';
+  progressBar.style.background = 'var(--gold)';
+  progressPct.textContent = '0%';
+
+  try {
+    let videoFilename = '';
+    let posterFilename = '';
+
+    // Upload poster (small file, normal upload)
+    if (posterFile.files[0]) {
+      progressText.textContent = '正在上传封面图...';
+      const pfd = new FormData();
+      pfd.append('file', posterFile.files[0]);
+      pfd.append('title', 'poster');
+      const pres = await fetch('/api/gallery', { method: 'POST', body: pfd });
+      if (pres.ok) {
+        const pdata = await pres.json();
+        posterFilename = pdata.file;
+      }
+    }
+
+    // Upload video file using chunked upload
+    if (videoFile.files[0]) {
+      const file = videoFile.files[0];
+      const CHUNK_SIZE = 5 * 1024 * 1024; // 5MB chunks
+      const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+      const fileSizeMB = (file.size / 1024 / 1024).toFixed(1);
+
+      progressText.textContent = `准备上传视频（${fileSizeMB}MB，${totalChunks} 个分片）...`;
+
+      // Step 1: Init upload
+      const initRes = await fetch('/api/upload/init', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filename: file.name,
+          totalChunks: totalChunks,
+          fileSize: file.size,
+        })
+      });
+      if (!initRes.ok) {
+        const err = await initRes.json();
+        throw new Error(err.error || '初始化上传失败');
+      }
+      const { upload_id } = await initRes.json();
+
+      // Step 2: Upload chunks sequentially
+      for (let i = 0; i < totalChunks; i++) {
+        const start = i * CHUNK_SIZE;
+        const end = Math.min(start + CHUNK_SIZE, file.size);
+        const chunk = file.slice(start, end);
+
+        const chunkFd = new FormData();
+        chunkFd.append('upload_id', upload_id);
+        chunkFd.append('chunk_index', i);
+        chunkFd.append('chunk', chunk, `chunk_${i}`);
+
+        let retries = 3;
+        let success = false;
+        while (retries > 0 && !success) {
+          try {
+            const cres = await fetch('/api/upload/chunk', { method: 'POST', body: chunkFd });
+            if (!cres.ok) throw new Error('Chunk upload failed');
+            success = true;
+          } catch (err) {
+            retries--;
+            if (retries === 0) throw new Error(`分片 ${i+1} 上传失败，已重试3次`);
+            await new Promise(r => setTimeout(r, 1000)); // Wait 1s before retry
+          }
+        }
+
+        const pct = Math.round(((i + 1) / totalChunks) * 100);
+        progressBar.style.width = pct + '%';
+        progressPct.textContent = pct + '%';
+        const uploadedMB = (end / 1024 / 1024).toFixed(1);
+        progressText.textContent = `正在上传：${uploadedMB}MB / ${fileSizeMB}MB（分片 ${i+1}/${totalChunks}）`;
+      }
+
+      // Step 3: Complete — assemble chunks
+      progressText.textContent = '所有分片上传完毕，正在合并文件...';
+      const completeRes = await fetch('/api/upload/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ upload_id })
+      });
+      if (!completeRes.ok) {
+        const err = await completeRes.json();
+        throw new Error(err.error || '文件合并失败');
+      }
+      const completeData = await completeRes.json();
+      videoFilename = completeData.filename;
+    }
+
+    // Step 4: Create video entry
+    progressText.textContent = '正在保存视频信息...';
+    const entryRes = await fetch('/api/videos/chunked', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title_en: form.title_en.value,
+        title_cn: form.title_cn.value,
+        title: form.title_en.value || form.title_cn.value,
+        desc_en: form.desc_en.value,
+        desc_cn: form.desc_cn.value,
+        desc: form.desc_en.value || form.desc_cn.value,
+        url: form.url.value,
+        file: videoFilename,
+        poster: posterFilename,
+      })
+    });
+
+    if (!entryRes.ok) throw new Error('保存视频信息失败');
+
+    // Success!
+    progressBar.style.width = '100%';
+    progressBar.style.background = 'var(--green)';
+    progressPct.textContent = '100%';
+    progressText.textContent = '上传成功！';
+    doneEl.style.display = 'block';
+    toast('视频添加成功！');
+    form.reset();
+    document.getElementById('videoFileName').textContent = '';
+    document.getElementById('posterPreview').style.display = 'none';
+    loadVideos();
+    setTimeout(() => { statusWrap.style.display = 'none'; doneEl.style.display = 'none'; }, 5000);
+
+  } catch (err) {
+    progressBar.style.background = 'var(--red)';
+    progressText.textContent = '上传失败：' + (err.message || '未知错误');
+    failEl.style.display = 'block';
+    failEl.textContent = '✗ ' + (err.message || '上传失败，请重试');
+    toast('上传失败：' + err.message);
+  }
+
+  btn.textContent = '添加视频'; btn.disabled = false;
+});
+
+// --- Case File Previews ---
+document.getElementById('caseCoverFile').addEventListener('change', function() {
+  const prev = document.getElementById('caseCoverPreview');
+  if (this.files[0]) {
+    prev.style.display = 'block';
+    prev.querySelector('img').src = URL.createObjectURL(this.files[0]);
+  } else { prev.style.display = 'none'; }
+});
+document.getElementById('caseImagesFile').addEventListener('change', function() {
+  const prev = document.getElementById('caseImagesPreview');
+  const countEl = document.getElementById('caseImagesCount');
+  prev.innerHTML = '';
+  if (this.files.length > 0) {
+    prev.style.display = 'flex';
+    countEl.textContent = `已选择 ${this.files.length} 张详情图`;
+    Array.from(this.files).forEach(file => {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.style.cssText = 'max-height:80px;border-radius:4px;border:1px solid rgba(201,169,110,0.15)';
+      prev.appendChild(img);
+    });
+  } else { prev.style.display = 'none'; countEl.textContent = ''; }
+});
+
+// --- Load Cases ---
+const CATEGORY_LABELS = {
+  'artist-aigc': '艺人AIGC',
+  'brand': '品牌/商业',
+  'digital-art': '数字艺术',
+  'video-motion': '视频/动态'
+};
+async function loadCases() {
+  const grid = document.getElementById('casesGrid');
+  const loading = document.getElementById('casesLoading');
+  loading.style.display = 'block';
+  try {
+    const items = await apiGet('/api/cases');
+    loading.style.display = 'none';
+    grid.innerHTML = '';
+    if (items.length === 0) {
+      grid.innerHTML = '<p style="color:var(--grey);grid-column:1/-1">暂无案例。发布您的第一个创作案例。</p>';
+    }
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'media-item';
+      const coverBg = item.cover ? `background-image:url('/uploads/${item.cover}')` : '';
+      const catLabel = CATEGORY_LABELS[item.category] || item.category;
+      const imgCount = (item.images || []).length;
+      div.innerHTML = `
+        <div class="media-item-thumb" style="${coverBg};aspect-ratio:16/9;background-size:cover;background-position:center">
+          ${!item.cover ? '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--grey-dark);font-size:18px">无封面</div>' : ''}
+          <div class="media-item-actions">
+            <button class="edit-btn" title="编辑" data-edit-type="case" data-edit-json='${JSON.stringify(item).replace(/'/g,"&#39;")}'>&#9998;</button>
+            <button title="删除" data-id="${item.id}" data-type="case">&times;</button>
+          </div>
+        </div>
+        <div class="media-item-info" style="padding:14px">
+          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <span style="font-size:9px;padding:2px 8px;background:rgba(201,169,110,0.12);color:var(--gold);letter-spacing:1px;text-transform:uppercase;border-radius:2px;font-family:var(--font-heading)">${catLabel}</span>
+            ${item.date ? `<span style="font-size:9px;padding:2px 8px;background:rgba(255,255,255,0.05);color:var(--grey);letter-spacing:1px;border-radius:2px">${item.date}</span>` : ''}
+          </div>
+          <h4 style="font-size:13px;margin-bottom:4px">${item.title_cn || item.title_en || '未命名'}</h4>
+          <p style="font-size:11px;color:var(--grey-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${item.desc_cn || item.desc_en || ''}</p>
+          <p style="font-size:10px;color:var(--grey-dark);margin-top:6px">${imgCount} 张详情图</p>
+        </div>`;
+      grid.appendChild(div);
+    });
+    document.getElementById('stat-cases') && (document.getElementById('stat-cases').textContent = items.length);
+    updateTotal();
+  } catch (e) { loading.innerHTML = '加载失败'; }
+}
+
+// --- Case Upload ---
+document.getElementById('caseForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const coverFile = document.getElementById('caseCoverFile');
+  if (!coverFile.files[0]) { toast('请上传封面图'); return; }
+  if (!form.title_en.value && !form.title_cn.value) { toast('请填写案例标题'); return; }
+
+  const fd = new FormData();
+  fd.append('title_en', form.title_en.value);
+  fd.append('title_cn', form.title_cn.value);
+  fd.append('desc_en', form.desc_en.value);
+  fd.append('desc_cn', form.desc_cn.value);
+  fd.append('category', form.category.value);
+  fd.append('tags', form.tags.value);
+  fd.append('date', form.date.value);
+  fd.append('cover', coverFile.files[0]);
+
+  const detailFiles = document.getElementById('caseImagesFile').files;
+  for (let i = 0; i < detailFiles.length; i++) {
+    fd.append('images', detailFiles[i]);
+  }
+
+  const btn = document.getElementById('caseSubmitBtn');
+  const statusWrap = document.getElementById('caseUploadStatus');
+  const progressBar = document.getElementById('caseProgressBar');
+  const progressText = document.getElementById('caseProgressText');
+  const progressPct = document.getElementById('caseProgressPct');
+
+  btn.textContent = '上传中...'; btn.disabled = true;
+  statusWrap.style.display = 'block';
+  progressBar.style.width = '0%';
+  progressPct.textContent = '0%';
+
+  const xhr = new XMLHttpRequest();
+  xhr.upload.addEventListener('progress', (ev) => {
+    if (ev.lengthComputable) {
+      const pct = Math.round((ev.loaded / ev.total) * 100);
+      progressBar.style.width = pct + '%';
+      progressPct.textContent = pct + '%';
+      progressText.textContent = pct < 100 ? `正在上传...` : '处理中...';
+    }
+  });
+  xhr.addEventListener('load', () => {
+    if (xhr.status >= 200 && xhr.status < 300) {
+      progressBar.style.width = '100%';
+      progressBar.style.background = 'var(--green)';
+      progressText.textContent = '发布成功！';
+      toast('案例发布成功！');
+      form.reset();
+      document.getElementById('caseCoverPreview').style.display = 'none';
+      document.getElementById('caseImagesPreview').innerHTML = '';
+      document.getElementById('caseImagesPreview').style.display = 'none';
+      document.getElementById('caseImagesCount').textContent = '';
+      loadCases();
+      setTimeout(() => { statusWrap.style.display = 'none'; progressBar.style.background = 'var(--gold)'; }, 3000);
+    } else {
+      progressBar.style.background = 'var(--red)';
+      progressText.textContent = '发布失败';
+      toast('发布失败');
+    }
+    btn.textContent = '发布案例'; btn.disabled = false;
+  });
+  xhr.addEventListener('error', () => {
+    progressBar.style.background = 'var(--red)';
+    progressText.textContent = '网络错误';
+    toast('上传失败：网络错误');
+    btn.textContent = '发布案例'; btn.disabled = false;
+  });
+  xhr.open('POST', '/api/cases');
+  xhr.send(fd);
+});
+
+// --- Video Featured Toggle ---
+document.addEventListener('click', async (e) => {
+  const toggle = e.target.closest('.featured-toggle');
+  if (!toggle) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const videoId = toggle.dataset.videoId;
+  const isOn = toggle.classList.contains('on');
+  const newVal = !isOn;
+
+  try {
+    const res = await fetch(`/api/videos/${videoId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ featured: newVal }),
+    });
+    if (!res.ok) throw new Error();
+    toggle.classList.toggle('on', newVal);
+    toggle.querySelector('span:last-child').textContent = newVal ? '首页展示中' : '显示在首页';
+    toast(newVal ? '已设为首页展示' : '已取消首页展示');
+  } catch (err) {
+    toast('设置失败');
+  }
+});
+
+// --- Gallery Drag & Drop Reorder ---
+let dragSrcEl = null;
+let galleryOrderChanged = false;
+
+function initGalleryDrag() {
+  const grid = document.getElementById('galleryGrid');
+  grid.addEventListener('dragstart', (e) => {
+    const item = e.target.closest('.media-item[data-gallery-id]');
+    if (!item) return;
+    dragSrcEl = item;
+    item.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', item.dataset.galleryId);
+  });
+
+  grid.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const target = e.target.closest('.media-item[data-gallery-id]');
+    if (target && target !== dragSrcEl) {
+      grid.querySelectorAll('.media-item').forEach(el => el.classList.remove('drag-over'));
+      target.classList.add('drag-over');
+    }
+  });
+
+  grid.addEventListener('dragleave', (e) => {
+    const target = e.target.closest('.media-item[data-gallery-id]');
+    if (target) target.classList.remove('drag-over');
+  });
+
+  grid.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const target = e.target.closest('.media-item[data-gallery-id]');
+    if (!target || target === dragSrcEl || !dragSrcEl) return;
+    target.classList.remove('drag-over');
+
+    // Swap positions in DOM
+    const items = [...grid.querySelectorAll('.media-item[data-gallery-id]')];
+    const fromIdx = items.indexOf(dragSrcEl);
+    const toIdx = items.indexOf(target);
+    if (fromIdx < toIdx) {
+      target.after(dragSrcEl);
+    } else {
+      target.before(dragSrcEl);
+    }
+    galleryOrderChanged = true;
+    document.getElementById('saveGalleryOrder').style.display = 'inline-flex';
+  });
+
+  grid.addEventListener('dragend', (e) => {
+    grid.querySelectorAll('.media-item').forEach(el => {
+      el.classList.remove('dragging', 'drag-over');
+    });
+    dragSrcEl = null;
+  });
+}
+initGalleryDrag();
+
+// Save gallery order button
+document.getElementById('saveGalleryOrder').addEventListener('click', async () => {
+  const grid = document.getElementById('galleryGrid');
+  const ids = [...grid.querySelectorAll('.media-item[data-gallery-id]')].map(el => el.dataset.galleryId);
+  const btn = document.getElementById('saveGalleryOrder');
+  btn.textContent = '保存中...'; btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/gallery/reorder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids }),
+    });
+    if (!res.ok) throw new Error();
+    toast('排序已保存');
+    galleryOrderChanged = false;
+    btn.style.display = 'none';
+  } catch (err) {
+    toast('排序保存失败');
+  }
+  btn.textContent = '保存排序'; btn.disabled = false;
+});
+
+// --- Edit Modal Logic ---
+const EDIT_FIELDS = {
+  gallery: [
+    { key: 'title_en', label: '标题（英文）', type: 'input' },
+    { key: 'title_cn', label: '标题（中文）', type: 'input' },
+  ],
+  video: [
+    { key: 'title_en', label: '标题（英文）', type: 'input' },
+    { key: 'title_cn', label: '标题（中文）', type: 'input' },
+    { key: 'desc_en', label: '描述（英文）', type: 'input' },
+    { key: 'desc_cn', label: '描述（中文）', type: 'input' },
+    { key: 'url', label: '外部链接', type: 'input' },
+  ],
+  case: [
+    { key: 'title_en', label: '案例标题（英文）', type: 'input' },
+    { key: 'title_cn', label: '案例标题（中文）', type: 'input' },
+    { key: 'desc_en', label: '案例描述（英文）', type: 'textarea' },
+    { key: 'desc_cn', label: '案例描述（中文）', type: 'textarea' },
+    { key: 'category', label: '类别', type: 'select', options: {
+      'artist-aigc': '艺人AIGC项目', 'brand': '品牌/商业案例',
+      'digital-art': '数字艺术作品', 'video-motion': '视频/动态内容'
+    }},
+    { key: 'tags', label: '标签', type: 'input' },
+    { key: 'date', label: '日期', type: 'input' },
+  ],
+};
+
+const EDIT_TITLES = { gallery: '编辑图片', video: '编辑视频', case: '编辑案例' };
+
+function openEditModal(type, itemData) {
+  const modal = document.getElementById('editModal');
+  const container = document.getElementById('editFieldsContainer');
+  document.getElementById('editModalTitle').textContent = EDIT_TITLES[type] || '编辑';
+  document.getElementById('edit-id').value = itemData.id;
+  document.getElementById('edit-type').value = type;
+
+  const fields = EDIT_FIELDS[type] || [];
+  let html = '';
+  // Render fields in rows of 2
+  for (let i = 0; i < fields.length; i += 2) {
+    html += '<div class="form-row">';
+    for (let j = i; j < Math.min(i + 2, fields.length); j++) {
+      const f = fields[j];
+      const val = (itemData[f.key] || '').replace(/"/g, '&quot;');
+      html += '<div class="form-group">';
+      html += `<label>${f.label}</label>`;
+      if (f.type === 'textarea') {
+        html += `<textarea name="${f.key}">${itemData[f.key] || ''}</textarea>`;
+      } else if (f.type === 'select') {
+        html += `<select name="${f.key}">`;
+        for (const [optVal, optLabel] of Object.entries(f.options)) {
+          html += `<option value="${optVal}" ${itemData[f.key] === optVal ? 'selected' : ''}>${optLabel}</option>`;
+        }
+        html += '</select>';
+      } else {
+        html += `<input type="text" name="${f.key}" value="${val}" />`;
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+  container.innerHTML = html;
+  modal.classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+}
+
+// Close modal on overlay click
+document.getElementById('editModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeEditModal();
+});
+
+// Close modal on Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeEditModal();
+});
+
+// Edit button click handler (event delegation)
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-edit-type]');
+  if (!btn) return;
+  e.stopPropagation();
+  try {
+    const type = btn.dataset.editType;
+    const itemData = JSON.parse(btn.dataset.editJson);
+    openEditModal(type, itemData);
+  } catch (err) {
+    toast('打开编辑失败');
+  }
+});
+
+// Edit form submit
+document.getElementById('editForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const type = document.getElementById('edit-type').value;
+  const id = document.getElementById('edit-id').value;
+  const fields = EDIT_FIELDS[type] || [];
+  const body = {};
+  fields.forEach(f => {
+    const el = e.target.querySelector(`[name="${f.key}"]`);
+    if (el) body[f.key] = el.value;
+  });
+
+  // Determine API URL
+  const urlMap = { gallery: `/api/gallery/${id}`, video: `/api/videos/${id}`, case: `/api/cases/${id}` };
+  const apiUrl = urlMap[type];
+  if (!apiUrl) { toast('未知类型'); return; }
+
+  try {
+    const res = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error();
+    toast('修改已保存');
+    closeEditModal();
+    if (type === 'gallery') loadGallery();
+    else if (type === 'video') loadVideos();
+    else loadCases();
+  } catch (err) {
+    toast('保存失败');
+  }
+});
+
+// --- Init ---
+loadGallery();
+loadVideos();
+loadCases();
+</script>
+</body>
+</html>

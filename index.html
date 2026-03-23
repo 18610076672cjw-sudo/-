@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XIAO SHUNYAO AIGC — Official</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Noto+Sans+SC:wght@700;900&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* === RESET & VARIABLES === */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --black: #000000;
+  --bg-deep: #050505;
+  --bg-card: #0c0c0c;
+  --white: #f0ece4;
+  --white-pure: #ffffff;
+  --gold: #c9a96e;
+  --gold-light: #dfc090;
+  --gold-dark: #a8874e;
+  --grey: #6b6b6b;
+  --grey-light: #3a3a3a;
+  --font-display: 'Bebas Neue', Impact, sans-serif;
+  --font-body: 'Syne', Helvetica, sans-serif;
+  --font-cn: 'Noto Sans SC', sans-serif;
+  --font-heading: 'Oswald', Impact, sans-serif;
+  --transition: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html {
+  scroll-behavior: smooth;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dark) var(--black);
+}
+body { background: var(--black); cursor: default; }
+a { color: inherit; text-decoration: none; }
+img { display: block; width: 100%; height: auto; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+/* === GRAIN OVERLAY === */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px;
+}
+
+/* === NAVIGATION === */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 28px 48px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent 100%);
+  transition: padding 0.4s var(--transition);
+}
+nav.scrolled { padding: 16px 48px; background: rgba(0,0,0,0.95); backdrop-filter: blur(12px); }
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 400;
+  letter-spacing: 8px; text-transform: uppercase;
+  color: var(--gold);
+}
+.nav-links { display: flex; gap: 36px; align-items: center; }
+.nav-links a {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 3.5px; text-transform: uppercase;
+  font-family: var(--font-heading);
+  color: var(--white); opacity: 0.7;
+  transition: opacity 0.3s, color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 1px; background: var(--gold);
+  transition: width 0.4s var(--transition);
+}
+.nav-links a:hover { opacity: 1; color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+.lang-toggle {
+  font-size: 10px; letter-spacing: 2px; font-weight: 400;
+  padding: 6px 16px; border: 1px solid var(--grey-light);
+  color: var(--gold); transition: all 0.3s;
+}
+.lang-toggle:hover { border-color: var(--gold); background: rgba(201,169,110,0.08); }
+
+/* === HERO === */
+.hero {
+  position: relative; height: 100vh; min-height: 700px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(201,169,110,0.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 80%, rgba(201,169,110,0.03) 0%, transparent 40%);
+}
+.hero-line {
+  position: absolute; width: 1px; background: linear-gradient(to bottom, transparent, var(--gold-dark), transparent);
+  opacity: 0.15;
+}
+.hero-line:nth-child(1) { left: 20%; top: 0; height: 100%; }
+.hero-line:nth-child(2) { left: 50%; top: 0; height: 100%; }
+.hero-line:nth-child(3) { left: 80%; top: 0; height: 100%; }
+.hero-content { position: relative; z-index: 2; text-align: center; }
+.hero-eyebrow {
+  font-size: 13px; letter-spacing: 10px; text-transform: uppercase;
+  color: var(--gold); font-weight: 700; margin-bottom: 32px;
+  font-family: var(--font-heading);
+  opacity: 0; animation: fadeUp 1s var(--transition) 0.3s forwards;
+}
+.hero-name {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(64px, 12vw, 180px);
+  letter-spacing: clamp(10px, 3vw, 40px);
+  line-height: 0.9; text-transform: uppercase;
+  color: var(--white-pure);
+  text-shadow: 0 0 80px rgba(201,169,110,0.15);
+  opacity: 0; animation: fadeUp 1.2s var(--transition) 0.5s forwards;
+}
+.hero-name .cn {
+  display: block; font-family: var(--font-cn);
+  font-size: clamp(24px, 4vw, 48px);
+  letter-spacing: clamp(10px, 2vw, 24px);
+  margin-top: 24px; font-weight: 900; color: var(--gold-light);
+  opacity: 0; animation: fadeUp 1s var(--transition) 0.9s forwards;
+}
+/* Language-aware hero name switching */
+.hero-name-cn { display: none; }
+html[data-lang="cn"] .hero-name-en { display: none; }
+html[data-lang="cn"] .hero-name-cn {
+  display: inline; font-family: var(--font-cn); font-weight: 900;
+}
+.hero-sub {
+  font-size: 13px; letter-spacing: 8px; text-transform: uppercase;
+  color: var(--grey); margin-top: 48px; font-weight: 600;
+  font-family: var(--font-heading);
+  opacity: 0; animation: fadeUp 1s var(--transition) 1.2s forwards;
+}
+.hero-scroll {
+  position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  opacity: 0; animation: fadeUp 1s var(--transition) 1.6s forwards;
+}
+.hero-scroll span {
+  font-size: 9px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--grey); writing-mode: vertical-rl;
+}
+.hero-scroll-line {
+  width: 1px; height: 48px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+/* === SECTION COMMONS === */
+section { padding: 140px 48px; position: relative; }
+.section-label {
+  font-size: 11px; letter-spacing: 6px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 16px; font-weight: 700;
+  font-family: var(--font-heading);
+}
+.section-title {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(40px, 6vw, 80px);
+  letter-spacing: 6px; text-transform: uppercase;
+  line-height: 1;
+}
+.section-divider {
+  width: 60px; height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+  margin: 32px 0;
+}
+
+/* === VIDEOS === */
+.videos { background: var(--bg-deep); }
+.video-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 24px; margin-top: 64px;
+}
+.video-card {
+  position: relative; overflow: hidden;
+  background: var(--bg-card); border: 1px solid rgba(201,169,110,0.08);
+  transition: border-color 0.4s;
+}
+.video-card:hover { border-color: rgba(201,169,110,0.25); }
+.video-thumb {
+  position: relative; aspect-ratio: 16/9;
+  background: linear-gradient(135deg, #111 0%, #0a0a0a 50%, #111 100%);
+  overflow: hidden;
+}
+.video-thumb::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+  z-index: 1;
+}
+.video-play {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%); z-index: 2;
+  width: 64px; height: 64px;
+  border: 1px solid rgba(201,169,110,0.5);
+  border-radius: 50%; display: flex;
+  align-items: center; justify-content: center;
+  transition: all 0.4s var(--transition);
+  background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+}
+.video-card:hover .video-play {
+  border-color: var(--gold); transform: translate(-50%, -50%) scale(1.1);
+  background: rgba(201,169,110,0.12);
+}
+.video-play svg { width: 20px; height: 20px; fill: var(--gold); margin-left: 3px; }
+.video-info { padding: 24px; }
+.video-info h3 {
+  font-family: var(--font-heading); font-size: 16px;
+  font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+}
+.video-info p {
+  font-size: 11px; color: var(--grey);
+  letter-spacing: 2px; margin-top: 8px; font-weight: 300;
+}
+.video-card .video-thumb-pattern {
+  position: absolute; inset: 0; z-index: 0;
+  opacity: 0.08;
+  background-image: repeating-linear-gradient(
+    0deg, transparent, transparent 40px, rgba(201,169,110,0.3) 40px, rgba(201,169,110,0.3) 41px
+  );
+}
+/* === VIDEO PLAYER MODAL === */
+.video-modal {
+  display: none; position: fixed; inset: 0; z-index: 10000;
+  background: rgba(0,0,0,0.92); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center; cursor: pointer;
+}
+.video-modal.open { display: flex; }
+.video-modal video {
+  max-width: 90vw; max-height: 85vh; border-radius: 4px;
+  outline: none; cursor: default;
+}
+.video-modal-close {
+  position: absolute; top: 24px; right: 32px;
+  font-size: 36px; color: var(--grey); cursor: pointer;
+  transition: color 0.2s; z-index: 1; background: none; border: none;
+}
+.video-modal-close:hover { color: var(--white); }
+
+/* === PREVENT DOWNLOAD / SAVE === */
+img, video { -webkit-user-drag: none; user-select: none; pointer-events: auto; }
+.gallery-item-inner { -webkit-user-drag: none; user-select: none; }
+
+/* === GALLERY === */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 280px;
+  gap: 12px;
+  margin-top: 64px;
+}
+.gallery-item {
+  position: relative; overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid rgba(201,169,110,0.06);
+  transition: border-color 0.4s;
+}
+.gallery-item:hover { border-color: rgba(201,169,110,0.2); }
+.gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+.gallery-item:nth-child(4) { grid-column: span 2; }
+.gallery-item-inner {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, #0d0d0d, #151515, #0a0a0a);
+  transition: transform 0.6s var(--transition);
+}
+.gallery-item:hover .gallery-item-inner { transform: scale(1.03); }
+.gallery-item-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent 50%);
+  opacity: 0; transition: opacity 0.4s;
+  display: flex; align-items: flex-end; padding: 24px;
+}
+.gallery-item:hover .gallery-item-overlay { opacity: 1; }
+.gallery-item-overlay span {
+  font-size: 11px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--gold);
+}
+.gallery-abstract {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: clamp(48px, 5vw, 96px);
+  font-weight: 400; color: rgba(201,169,110,0.08);
+  letter-spacing: 12px; text-transform: uppercase;
+  user-select: none;
+}
+
+/* === CASES === */
+.cases { background: var(--black); }
+.cases-filter {
+  display: flex; justify-content: center; gap: 16px;
+  margin-top: 40px; margin-bottom: 56px; flex-wrap: wrap;
+}
+.cases-filter button {
+  font-family: var(--font-heading); font-size: 11px; font-weight: 500;
+  letter-spacing: 3px; text-transform: uppercase;
+  padding: 8px 20px; border: 1px solid rgba(201,169,110,0.15);
+  color: var(--grey); background: transparent; transition: all 0.3s;
+  cursor: pointer;
+}
+.cases-filter button:hover, .cases-filter button.active {
+  color: var(--gold); border-color: var(--gold); background: rgba(201,169,110,0.06);
+}
+.cases-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 32px; margin-top: 0;
+}
+.case-card {
+  background: var(--bg-card); border: 1px solid rgba(201,169,110,0.06);
+  overflow: hidden; transition: transform 0.5s var(--transition), border-color 0.3s;
+  cursor: pointer; position: relative;
+}
+.case-card:hover { transform: translateY(-6px); border-color: rgba(201,169,110,0.2); }
+.case-card-cover {
+  aspect-ratio: 16/9; background: #0a0a0a center/cover no-repeat;
+  position: relative; overflow: hidden;
+}
+.case-card-cover::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, transparent 50%);
+}
+.case-card-cover img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.6s var(--transition);
+}
+.case-card:hover .case-card-cover img { transform: scale(1.05); }
+.case-card-cat {
+  position: absolute; top: 16px; left: 16px; z-index: 2;
+  font-family: var(--font-heading); font-size: 9px; font-weight: 600;
+  letter-spacing: 3px; text-transform: uppercase;
+  padding: 4px 12px; background: rgba(201,169,110,0.9); color: #000;
+}
+.case-card-body { padding: 28px 28px 32px; }
+.case-card-body h3 {
+  font-family: var(--font-heading); font-size: 20px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--white); margin-bottom: 10px; line-height: 1.3;
+}
+.case-card-body p {
+  font-size: 13px; line-height: 1.8; color: rgba(240,236,228,0.5);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.case-card-meta {
+  display: flex; align-items: center; gap: 16px;
+  margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid rgba(201,169,110,0.08);
+}
+.case-card-meta span {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--grey);
+}
+.case-card-tags {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px;
+}
+.case-card-tags span {
+  font-size: 9px; padding: 2px 10px; letter-spacing: 1px;
+  border: 1px solid rgba(201,169,110,0.12); color: rgba(201,169,110,0.6);
+  font-family: var(--font-heading); text-transform: uppercase;
+}
+.cases-empty {
+  grid-column: 1 / -1; text-align: center; padding: 80px 24px;
+  color: var(--grey); font-size: 14px; letter-spacing: 1px;
+}
+@media (max-width: 768px) {
+  .cases-grid { grid-template-columns: 1fr; }
+}
+
+/* === ABOUT === */
+.about { background: var(--bg-deep); }
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; margin-top: 64px; align-items: start;
+}
+.about-image {
+  aspect-ratio: 3/4; background: var(--bg-card);
+  border: 1px solid rgba(201,169,110,0.08);
+  position: relative; overflow: hidden;
+}
+.about-image-inner {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #0d0d0d, #181818, #0a0a0a);
+}
+.about-image-text {
+  position: absolute; bottom: 32px; left: 32px;
+  font-family: var(--font-cn); font-size: 80px;
+  font-weight: 900; color: rgba(201,169,110,0.1);
+  letter-spacing: 4px; line-height: 1;
+}
+.about-text p {
+  font-size: 14px; line-height: 2; color: rgba(240,236,228,0.7);
+  font-weight: 400; letter-spacing: 0.5px; margin-bottom: 28px;
+}
+.about-text h3 {
+  font-family: var(--font-heading); font-size: 14px; font-weight: 600;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 16px; margin-top: 40px;
+}
+.about-text h3:first-child { margin-top: 0; }
+.about-tools {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px;
+}
+.about-tools span {
+  display: inline-block; padding: 6px 16px;
+  border: 1px solid rgba(201,169,110,0.2); border-radius: 2px;
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold); background: rgba(201,169,110,0.04);
+  font-family: var(--font-heading); font-weight: 500;
+}
+.about-process {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;
+  margin-top: 16px; margin-bottom: 28px;
+}
+.about-process-step {
+  padding: 20px; border: 1px solid rgba(201,169,110,0.08);
+  background: rgba(201,169,110,0.02); text-align: center;
+}
+.about-process-step .step-num {
+  font-family: var(--font-display); font-size: 32px; color: var(--gold);
+  letter-spacing: 2px; opacity: 0.6;
+}
+.about-process-step .step-label {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(240,236,228,0.5); margin-top: 8px;
+}
+.about-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 32px; margin-top: 48px;
+  padding-top: 48px;
+  border-top: 1px solid rgba(201,169,110,0.1);
+}
+.about-stat-num {
+  font-family: var(--font-display); font-size: 56px;
+  font-weight: 400; color: var(--gold); letter-spacing: 4px;
+}
+.about-stat-label {
+  font-size: 10px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--grey); margin-top: 8px;
+}
+@media (max-width: 768px) {
+  .about-process { grid-template-columns: 1fr; }
+}
+
+/* === CONTACT === */
+.contact { text-align: center; padding: 180px 48px; }
+.contact .section-label, .contact .section-divider { margin-inline: auto; }
+.contact .section-divider { margin: 32px auto; }
+.social-links {
+  display: flex; justify-content: center; gap: 48px; margin-top: 56px;
+}
+.social-link {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  opacity: 0.6; transition: opacity 0.3s, transform 0.3s;
+}
+.social-link:hover { opacity: 1; transform: translateY(-4px); }
+.social-icon {
+  width: 48px; height: 48px;
+  border: 1px solid var(--grey-light);
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.3s;
+}
+.social-link:hover .social-icon { border-color: var(--gold); }
+.social-icon svg { width: 18px; height: 18px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+.social-link span {
+  font-size: 9px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--grey);
+}
+.contact-email {
+  margin-top: 64px;
+  font-family: var(--font-heading); font-size: clamp(16px, 2vw, 24px);
+  font-weight: 500; letter-spacing: 4px; color: var(--gold);
+}
+
+/* === FOOTER === */
+footer {
+  padding: 48px; display: flex;
+  justify-content: space-between; align-items: center;
+  border-top: 1px solid rgba(201,169,110,0.08);
+}
+footer span {
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--grey); text-transform: uppercase;
+}
+
+/* === REVEAL ANIMATION === */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.8s var(--transition), transform 0.8s var(--transition);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* === KEYFRAMES === */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.4; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.3); transform-origin: top; }
+}
+
+/* === MOBILE === */
+@media (max-width: 900px) {
+  nav { padding: 20px 24px; }
+  nav.scrolled { padding: 14px 24px; }
+  .nav-links { gap: 20px; }
+  .nav-links a { font-size: 9px; letter-spacing: 2px; }
+  section { padding: 80px 24px; }
+  .video-grid { grid-template-columns: 1fr; }
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 200px;
+  }
+  .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 1; }
+  .gallery-item:nth-child(4) { grid-column: span 1; }
+  .about-grid { grid-template-columns: 1fr; gap: 48px; }
+  .social-links { gap: 32px; }
+  .contact { padding: 100px 24px; }
+  footer { flex-direction: column; gap: 16px; text-align: center; }
+}
+@media (max-width: 600px) {
+  .nav-links a.hide-mobile { display: none; }
+  .hero-name { letter-spacing: 6px; }
+  .gallery-grid { grid-template-columns: 1fr; grid-auto-rows: 220px; }
+  .gallery-item:nth-child(1) { grid-column: span 1; }
+  .about-stats { grid-template-columns: 1fr; gap: 24px; }
+  .social-links { flex-wrap: wrap; gap: 24px; }
+}
+</style>
+</head>
+<body>
+<!-- NAVIGATION -->
+<nav id="navbar">
+  <div class="nav-logo">XSY<span style="color:var(--grey-light)">·</span>AIGC</div>
+  <div class="nav-links">
+    <a href="#videos" data-en="Videos" data-cn="影像">Videos</a>
+    <a href="#gallery" data-en="Gallery" data-cn="画廊">Gallery</a>
+    <a href="#about" class="hide-mobile" data-en="Creator" data-cn="创作者">Creator</a>
+    <a href="#cases" class="hide-mobile" data-en="Cases" data-cn="案例">Cases</a>
+    <a href="#contact" data-en="Contact" data-cn="联络">Contact</a>
+    <button class="lang-toggle" id="langToggle" aria-label="Toggle language">EN / 中</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line"></div>
+  <div class="hero-line"></div>
+  <div class="hero-line"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow" data-en="Singer · Artist · Visionary" data-cn="歌手 · 艺术家 · 先锋">Singer · Artist · Visionary</p>
+    <h1 class="hero-name">
+      <span class="hero-name-en">Xiao Shunyao</span>
+      <span class="hero-name-cn">肖顺尧</span>
+      <span class="cn">AIGC</span>
+    </h1>
+    <p class="hero-sub" data-en="Redefining the Boundaries of Art &amp; Music" data-cn="重新定义艺术与音乐的边界">Redefining the Boundaries of Art &amp; Music</p>
+  </div>
+  <div class="hero-scroll">
+    <span data-en="Scroll" data-cn="探索">Scroll</span>
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section class="videos" id="videos">
+  <div class="reveal">
+    <p class="section-label" data-en="Film &amp; Motion" data-cn="影像作品">Film &amp; Motion</p>
+    <h2 class="section-title" data-en="Visual Stories" data-cn="视觉叙事">Visual Stories</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="video-grid">
+    <div class="video-card reveal reveal-delay-1">
+      <div class="video-thumb">
+        <div class="video-thumb-pattern"></div>
+        <div class="video-play">
+          <svg viewBox="0 0 24 24"><polygon points="8,5 20,12 8,19"/></svg>
+        </div>
+      </div>
+      <div class="video-info">
+        <h3 data-en="Echoes of Tomorrow" data-cn="明日之声">Echoes of Tomorrow</h3>
+        <p data-en="Official Music Video · 2026" data-cn="官方音乐录影带 · 2026">Official Music Video · 2026</p>
+      </div>
+    </div>
+    <div class="video-card reveal reveal-delay-2">
+      <div class="video-thumb">
+        <div class="video-thumb-pattern"></div>
+        <div class="video-play">
+          <svg viewBox="0 0 24 24"><polygon points="8,5 20,12 8,19"/></svg>
+        </div>
+      </div>
+      <div class="video-info">
+        <h3 data-en="Noir Fragments" data-cn="暗夜碎片">Noir Fragments</h3>
+        <p data-en="Live Performance · Shanghai" data-cn="现场演出 · 上海">Live Performance · Shanghai</p>
+      </div>
+    </div>
+    <div class="video-card reveal reveal-delay-3">
+      <div class="video-thumb">
+        <div class="video-thumb-pattern"></div>
+        <div class="video-play">
+          <svg viewBox="0 0 24 24"><polygon points="8,5 20,12 8,19"/></svg>
+        </div>
+      </div>
+      <div class="video-info">
+        <h3 data-en="Phantom Light" data-cn="幻影之光">Phantom Light</h3>
+        <p data-en="Short Film · Directed by XSY" data-cn="短片 · 肖顺尧执导">Short Film · Directed by XSY</p>
+      </div>
+    </div>
+    <div class="video-card reveal reveal-delay-4">
+      <div class="video-thumb">
+        <div class="video-thumb-pattern"></div>
+        <div class="video-play">
+          <svg viewBox="0 0 24 24"><polygon points="8,5 20,12 8,19"/></svg>
+        </div>
+      </div>
+      <div class="video-info">
+        <h3 data-en="Genesis // AIGC" data-cn="创世纪 // AIGC">Genesis // AIGC</h3>
+        <p data-en="AI-Generated Visual Experience" data-cn="AI生成视觉体验">AI-Generated Visual Experience</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="reveal">
+    <p class="section-label" data-en="Photography" data-cn="摄影作品">Photography</p>
+    <h2 class="section-title" data-en="Captured Moments" data-cn="光影瞬间">Captured Moments</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item reveal reveal-delay-1">
+      <div class="gallery-item-inner"></div>
+      <div class="gallery-abstract">XSY</div>
+      <div class="gallery-item-overlay"><span data-en="Vogue China · 2026" data-cn="Vogue中国 · 2026">Vogue China · 2026</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-2">
+      <div class="gallery-item-inner"></div>
+      <div class="gallery-abstract">II</div>
+      <div class="gallery-item-overlay"><span data-en="Backstage · Milan" data-cn="后台 · 米兰">Backstage · Milan</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-3">
+      <div class="gallery-item-inner"></div>
+      <div class="gallery-abstract">夜</div>
+      <div class="gallery-item-overlay"><span data-en="Dark Series · No. 03" data-cn="暗黑系列 · 第三辑">Dark Series · No. 03</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-4">
+      <div class="gallery-item-inner"></div>
+      <div class="gallery-abstract">光</div>
+      <div class="gallery-item-overlay"><span data-en="Light Study · Tokyo" data-cn="光影研究 · 东京">Light Study · Tokyo</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-1">
+      <div class="gallery-item-inner"></div>
+      <div class="gallery-abstract">梦</div>
+      <div class="gallery-item-overlay"><span data-en="Dreamscape · 2025" data-cn="梦境 · 2025">Dreamscape · 2025</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-2">
+      <div class="gallery-item-inner"></div>
+      <div class="gallery-abstract">A</div>
+      <div class="gallery-item-overlay"><span data-en="AIGC Collection" data-cn="AIGC系列">AIGC Collection</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CASES -->
+<section class="section cases" id="cases">
+  <div class="reveal">
+    <p class="section-label" data-en="Selected Works" data-cn="精选案例">Selected Works</p>
+    <h2 class="section-title" data-en="Cases" data-cn="创作案例">Cases</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="cases-filter">
+    <button class="active" data-filter="all" data-en="All" data-cn="全部">All</button>
+    <button data-filter="artist-aigc" data-en="Artist AIGC" data-cn="艺人AIGC">Artist AIGC</button>
+    <button data-filter="brand" data-en="Brand" data-cn="品牌/商业">Brand</button>
+    <button data-filter="digital-art" data-en="Digital Art" data-cn="数字艺术">Digital Art</button>
+    <button data-filter="video-motion" data-en="Video/Motion" data-cn="视频/动态">Video/Motion</button>
+  </div>
+  <div class="cases-grid" id="casesGrid">
+    <div class="cases-empty" data-en="No cases yet — check back soon." data-cn="暂无案例 — 敬请期待。">No cases yet — check back soon.</div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="reveal">
+    <p class="section-label" data-en="Behind the Scenes" data-cn="幕后创作">Behind the Scenes</p>
+    <h2 class="section-title" data-en="The Creator" data-cn="创作者">The Creator</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-image reveal reveal-delay-1">
+      <div class="about-image-inner"></div>
+      <div class="about-image-text">也毛</div>
+    </div>
+    <div class="about-text reveal reveal-delay-2">
+      <h3 data-en="Artist — Ye Mao" data-cn="创作者 — 也毛">Artist — Ye Mao</h3>
+      <p data-en="Ye Mao is the visionary AIGC artist behind the Xiao Shunyao AIGC project. By merging cutting-edge artificial intelligence with a deeply personal artistic sensibility, Ye Mao transforms raw creative concepts into striking visual narratives — redefining what it means to create art in the age of generative AI." data-cn="也毛是肖顺尧AIGC项目背后的AIGC艺术家。通过将前沿人工智能技术与个人独特的艺术感知力相融合，也毛将原始创意概念转化为令人震撼的视觉叙事——重新定义了在生成式AI时代进行艺术创作的意义。">
+        Ye Mao is the visionary AIGC artist behind the Xiao Shunyao AIGC project. By merging cutting-edge artificial intelligence with a deeply personal artistic sensibility, Ye Mao transforms raw creative concepts into striking visual narratives — redefining what it means to create art in the age of generative AI.
+      </p>
+
+      <h3 data-en="Creative Philosophy" data-cn="创作理念">Creative Philosophy</h3>
+      <p data-en="The core philosophy is 'AI as collaborator, not replacement.' Ye Mao treats AI tools as an extension of human imagination — each generated image is not an endpoint but a starting point for iteration, refinement, and storytelling. The goal is to push beyond what either human or machine could achieve alone, creating a new visual language that sits at the frontier of fashion, music, and digital art." data-cn="核心理念是「AI是协作者，而非替代者」。也毛将AI工具视为人类想象力的延伸——每一张生成的图像都不是终点，而是迭代、打磨和叙事的起点。目标是超越人或机器单独所能达到的极限，创造一种全新的视觉语言，立足于时尚、音乐和数字艺术的前沿。">
+        The core philosophy is "AI as collaborator, not replacement." Ye Mao treats AI tools as an extension of human imagination — each generated image is not an endpoint but a starting point for iteration, refinement, and storytelling. The goal is to push beyond what either human or machine could achieve alone, creating a new visual language that sits at the frontier of fashion, music, and digital art.
+      </p>
+
+      <h3 data-en="AI Tools & Workflow" data-cn="AI工具与工作流">AI Tools & Workflow</h3>
+      <div class="about-tools">
+        <span>Midjourney</span>
+        <span>Stable Diffusion</span>
+        <span>ComfyUI</span>
+        <span>ControlNet</span>
+        <span>Photoshop AI</span>
+        <span>RunwayML</span>
+      </div>
+      <p data-en="The creative workflow combines multiple AI platforms. Initial concepts are explored through text-to-image generation using Midjourney for mood and composition, then refined in Stable Diffusion with ControlNet for precise pose and structural control. ComfyUI handles complex multi-step pipelines — face swapping, style transfer, and upscaling — while RunwayML brings static frames to life as motion content." data-cn="创作工作流结合了多个AI平台。初始概念通过Midjourney的文生图进行探索，确定氛围和构图方向，随后在Stable Diffusion中使用ControlNet进行精确的姿态和结构控制。ComfyUI处理复杂的多步骤流程——换脸、风格迁移和超分辨率放大——而RunwayML则将静态画面转化为动态内容。">
+        The creative workflow combines multiple AI platforms. Initial concepts are explored through text-to-image generation using Midjourney for mood and composition, then refined in Stable Diffusion with ControlNet for precise pose and structural control. ComfyUI handles complex multi-step pipelines — face swapping, style transfer, and upscaling — while RunwayML brings static frames to life as motion content.
+      </p>
+
+      <h3 data-en="Behind the Process" data-cn="幕后花絮">Behind the Process</h3>
+      <div class="about-process">
+        <div class="about-process-step">
+          <div class="step-num">01</div>
+          <div class="step-label" data-en="Concept & Prompt" data-cn="构思与提示词">Concept & Prompt</div>
+        </div>
+        <div class="about-process-step">
+          <div class="step-num">02</div>
+          <div class="step-label" data-en="AI Generation" data-cn="AI生成">AI Generation</div>
+        </div>
+        <div class="about-process-step">
+          <div class="step-num">03</div>
+          <div class="step-label" data-en="Refine & Composite" data-cn="精修与合成">Refine & Composite</div>
+        </div>
+      </div>
+      <p data-en="Each piece begins with extensive mood boarding and prompt engineering — crafting precise text descriptions that capture the desired aesthetic. Ye Mao typically generates 200-500 variations before selecting candidates for refinement. The selected outputs undergo meticulous post-processing: facial consistency correction, lighting harmonization, background compositing, and color grading to achieve the final editorial-quality result." data-cn="每件作品都始于大量的情绪板和提示词工程——撰写精准的文本描述以捕捉理想的美学效果。也毛通常会生成200至500个变体，从中筛选出候选作品进行精修。选中的输出会经过细致的后期处理：面部一致性校正、光影协调、背景合成和色彩分级，最终达到编辑级别的品质。">
+        Each piece begins with extensive mood boarding and prompt engineering — crafting precise text descriptions that capture the desired aesthetic. Ye Mao typically generates 200-500 variations before selecting candidates for refinement. The selected outputs undergo meticulous post-processing: facial consistency correction, lighting harmonization, background compositing, and color grading to achieve the final editorial-quality result.
+      </p>
+
+      <div class="about-stats">
+        <div>
+          <div class="about-stat-num">500+</div>
+          <div class="about-stat-label" data-en="AI Iterations" data-cn="AI迭代次数">AI Iterations</div>
+        </div>
+        <div>
+          <div class="about-stat-num">6</div>
+          <div class="about-stat-label" data-en="AI Platforms" data-cn="AI平台">AI Platforms</div>
+        </div>
+        <div>
+          <div class="about-stat-num">∞</div>
+          <div class="about-stat-label" data-en="Possibilities" data-cn="无限可能">Possibilities</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="reveal">
+    <p class="section-label" data-en="Get in Touch" data-cn="联系我们">Get in Touch</p>
+    <h2 class="section-title" data-en="Connect" data-cn="联络">Connect</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="social-links reveal reveal-delay-1">
+    <a href="#" class="social-link" aria-label="Instagram">
+      <div class="social-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.2" fill="var(--gold)" stroke="none"/></svg>
+      </div>
+      <span>Instagram</span>
+    </a>
+    <a href="#" class="social-link" aria-label="Weibo">
+      <div class="social-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><text x="12" y="16" text-anchor="middle" fill="#000" font-size="10" font-family="var(--font-body)" stroke="none">W</text></svg>
+      </div>
+      <span>Weibo</span>
+    </a>
+    <a href="#" class="social-link" aria-label="YouTube">
+      <div class="social-icon">
+        <svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.94 2C5.12 20 12 20 12 20s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75,15.02 15.5,12 9.75,8.98" fill="#000" stroke="none"/></svg>
+      </div>
+      <span>YouTube</span>
+    </a>
+    <a href="#" class="social-link" aria-label="Douyin">
+      <div class="social-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><text x="12" y="16" text-anchor="middle" fill="#000" font-size="8" font-family="var(--font-cn)" stroke="none">抖</text></svg>
+      </div>
+      <span>Douyin</span>
+    </a>
+  </div>
+  <div class="reveal reveal-delay-2">
+    <p class="contact-email" data-en="booking@xiaoshunyao-aigc.com" data-cn="booking@xiaoshunyao-aigc.com"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="3f5d5050545651587f47565e504c574a51465e50125e56585c115c5052">[email&#160;protected]</a></p>
+  </div>
+</section>
+
+<!-- VIDEO PLAYER MODAL -->
+<div class="video-modal" id="videoModal">
+  <button class="video-modal-close" id="videoModalClose">&times;</button>
+  <video id="videoModalPlayer" controls controlsList="nodownload" disablePictureInPicture oncontextmenu="return false"></video>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span data-en="© 2026 Xiao Shunyao AIGC. All Rights Reserved." data-cn="© 2026 肖顺尧AIGC 版权所有">© 2026 Xiao Shunyao AIGC. All Rights Reserved.</span>
+  <span style="color:var(--gold-dark);font-family:var(--font-display);letter-spacing:6px;font-size:14px" data-en="Art Has No Limits" data-cn="艺术无界">Art Has No Limits</span>
+</footer>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// === LANGUAGE TOGGLE ===
+const langToggle = document.getElementById('langToggle');
+let currentLang = 'en';
+
+langToggle.addEventListener('click', () => {
+  currentLang = currentLang === 'en' ? 'cn' : 'en';
+  document.documentElement.setAttribute('data-lang', currentLang);
+  langToggle.textContent = currentLang === 'en' ? 'EN / 中' : '中 / EN';
+
+  document.querySelectorAll('[data-en]').forEach(el => {
+    const text = el.getAttribute(currentLang === 'en' ? 'data-en' : 'data-cn');
+    if (text) el.textContent = text;
+  });
+});
+
+// === NAVBAR SCROLL ===
+const navbar = document.getElementById('navbar');
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 80);
+}, { passive: true });
+
+// === REVEAL ON SCROLL ===
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// === SMOOTH ANCHOR SCROLL ===
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(anchor.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// === PARALLAX HERO LINES ===
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  if (scrolled < window.innerHeight) {
+    const lines = document.querySelectorAll('.hero-line');
+    lines.forEach((line, i) => {
+      const speed = 0.15 + i * 0.08;
+      line.style.transform = `translateY(${scrolled * speed}px)`;
+    });
+  }
+}, { passive: true });
+
+// === DYNAMIC CONTENT FROM API ===
+async function loadContent() {
+  try {
+    const res = await fetch('/api/content');
+    if (!res.ok) return;
+    const data = await res.json();
+
+    // Load gallery images
+    if (data.gallery && data.gallery.length > 0) {
+      const grid = document.querySelector('.gallery-grid');
+      grid.innerHTML = '';
+      data.gallery.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = `gallery-item reveal reveal-delay-${(i % 4) + 1}`;
+        if (i === 0) div.style.cssText = 'grid-column:span 2;grid-row:span 2';
+        div.innerHTML = `
+          <div class="gallery-item-inner" style="background:url('/uploads/${item.file}') center/cover no-repeat"></div>
+          <div class="gallery-item-overlay"><span>${item.title_en || item.title}</span></div>`;
+        grid.appendChild(div);
+      });
+      document.querySelectorAll('.gallery-grid .reveal').forEach(el => revealObserver.observe(el));
+    }
+
+    // Load videos (only featured ones)
+    if (data.videos && data.videos.length > 0) {
+      const featured = data.videos.filter(v => v.featured);
+      const videosToShow = featured.length > 0 ? featured : data.videos;
+      const vgrid = document.querySelector('.video-grid');
+      vgrid.innerHTML = '';
+      videosToShow.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = `video-card reveal reveal-delay-${(i % 4) + 1}`;
+        const isFile = item.file && !item.url;
+        const thumbStyle = item.poster ? `background:url('/uploads/${item.poster}') center/cover` : '';
+        div.innerHTML = `
+          <div class="video-thumb" style="${thumbStyle}">
+            <div class="video-thumb-pattern"></div>
+            <div class="video-play">
+              <svg viewBox="0 0 24 24"><polygon points="8,5 20,12 8,19" fill="var(--gold)"/></svg>
+            </div>
+          </div>
+          <div class="video-info">
+            <h3>${item.title_en || item.title}</h3>
+            <p>${item.desc_en || item.desc || ''}</p>
+          </div>`;
+        div.addEventListener('click', () => {
+          if (item.url) window.open(item.url, '_blank');
+          else if (item.file) openVideoPlayer('/uploads/' + item.file);
+        });
+        div.style.cursor = 'pointer';
+        vgrid.appendChild(div);
+      });
+      document.querySelectorAll('.video-grid .reveal').forEach(el => revealObserver.observe(el));
+    }
+  } catch (e) { /* API not available, use static content */ }
+}
+
+// === CASES DYNAMIC LOAD ===
+const CASE_CAT_EN = {'artist-aigc':'Artist AIGC','brand':'Brand/Commercial','digital-art':'Digital Art','video-motion':'Video/Motion'};
+const CASE_CAT_CN = {'artist-aigc':'艺人AIGC','brand':'品牌/商业','digital-art':'数字艺术','video-motion':'视频/动态'};
+let allCases = [];
+
+async function loadCases() {
+  try {
+    const res = await fetch('/api/cases');
+    if (!res.ok) return;
+    allCases = await res.json();
+    renderCases(allCases);
+  } catch (e) { /* API not available */ }
+}
+
+function renderCases(cases) {
+  const grid = document.getElementById('casesGrid');
+  const lang = document.documentElement.dataset.lang || 'en';
+  grid.innerHTML = '';
+  if (!cases || cases.length === 0) {
+    grid.innerHTML = `<div class="cases-empty">${lang === 'cn' ? '暂无案例 — 敬请期待。' : 'No cases yet — check back soon.'}</div>`;
+    return;
+  }
+  cases.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = `case-card reveal reveal-delay-${(i % 4) + 1}`;
+    card.dataset.category = item.category || '';
+    const title = lang === 'cn' ? (item.title_cn || item.title_en) : (item.title_en || item.title_cn);
+    const desc = lang === 'cn' ? (item.desc_cn || item.desc_en) : (item.desc_en || item.desc_cn);
+    const catMap = lang === 'cn' ? CASE_CAT_CN : CASE_CAT_EN;
+    const catLabel = catMap[item.category] || item.category;
+    const tags = (item.tags || '').split(',').filter(t => t.trim());
+    const imgCount = (item.images || []).length;
+
+    card.innerHTML = `
+      <div class="case-card-cover">
+        ${item.cover ? `<img src="/uploads/${item.cover}" alt="${title}" loading="lazy" />` : ''}
+        <div class="case-card-cat">${catLabel}</div>
+      </div>
+      <div class="case-card-body">
+        <h3>${title}</h3>
+        <p>${desc}</p>
+        ${tags.length > 0 ? `<div class="case-card-tags">${tags.map(t => `<span>${t.trim()}</span>`).join('')}</div>` : ''}
+        <div class="case-card-meta">
+          ${item.date ? `<span>${item.date}</span>` : ''}
+          ${imgCount > 0 ? `<span>${imgCount} ${lang === 'cn' ? '张图片' : 'images'}</span>` : ''}
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  document.querySelectorAll('#casesGrid .reveal').forEach(el => revealObserver.observe(el));
+}
+
+// Cases filter
+document.querySelectorAll('.cases-filter button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cases-filter button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    if (filter === 'all') {
+      renderCases(allCases);
+    } else {
+      renderCases(allCases.filter(c => c.category === filter));
+    }
+  });
+});
+
+// === VIDEO MODAL PLAYER ===
+const videoModal = document.getElementById('videoModal');
+const videoModalPlayer = document.getElementById('videoModalPlayer');
+const videoModalClose = document.getElementById('videoModalClose');
+
+function openVideoPlayer(src) {
+  videoModalPlayer.src = src;
+  videoModal.classList.add('open');
+  videoModalPlayer.play();
+}
+function closeVideoPlayer() {
+  videoModal.classList.remove('open');
+  videoModalPlayer.pause();
+  videoModalPlayer.removeAttribute('src');
+  videoModalPlayer.load();
+}
+videoModalClose.addEventListener('click', (e) => { e.stopPropagation(); closeVideoPlayer(); });
+videoModal.addEventListener('click', (e) => { if (e.target === videoModal) closeVideoPlayer(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && videoModal.classList.contains('open')) closeVideoPlayer(); });
+
+// === PREVENT IMAGE & VIDEO DOWNLOAD ===
+document.addEventListener('contextmenu', (e) => {
+  if (e.target.closest('img, video, .gallery-item, .video-thumb')) {
+    e.preventDefault();
+  }
+});
+document.addEventListener('dragstart', (e) => {
+  if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') {
+    e.preventDefault();
+  }
+});
+
+loadContent();
+loadCases();
+</script>
+</body>
+</html>
